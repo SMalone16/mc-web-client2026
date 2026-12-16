@@ -132,12 +132,12 @@
   "economy": {
     "title": "Minecraft Economy - Settlement",
     "repo": "SMalone16/MinecraftEconomy",
-    "commit": "4766c7d414cbbaede0d5979968d2cf6a7ecbfb2c",
+    "commit": "0d1e13d8c309298f935623f7d0677faccf120226",
     "path": "dist/MinecraftEconomy.jar",
     "name": "MinecraftEconomy",
-    "version": "0.5.0",
-    "api": "1.21",
-    "sha256": "f3c6744a83d02d51104dcc2f31afa48d6c5b268c66ca4f12af3f86224e6df0a5"
+    "version": "0.6.0",
+    "api": "1.21.11",
+    "sha256": "f0a370e6249858ed6224b03c232300e1800f489a56726c69bdd3ad4296d29f68"
   },
   "underwaterworld": {
     "title": "EagleSpongeBob - UnderwaterWorld",
