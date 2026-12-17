@@ -4,7 +4,7 @@
 *{box-sizing:border-box}body{min-height:100svh;margin:0;display:grid;place-items:center;padding:24px 0;background:linear-gradient(#091419b8,#091419e8),url('/tigercraft-splash.jpg') center/cover fixed;color:#f6f8ec;font:16px system-ui}
 main{width:min(94vw,720px);padding:clamp(18px,4vw,34px);border:1px solid #46605b;background:#122327f5;border-radius:18px;box-shadow:0 24px 65px #0008}
 small{font:bold 13px monospace;letter-spacing:3px;color:#ffbe65}h1{font-size:44px;letter-spacing:-2px;margin:4px 0 20px}label,legend{font-weight:650}
-input,button,select{font:inherit;color:inherit}#name,button,select{width:100%;border:1px solid #57777a;border-radius:8px;padding:12px;background:#0a1a1f;margin:8px 0}
+input,button,select{font:inherit;color:inherit}#name,#recovery,button,select{width:100%;border:1px solid #57777a;border-radius:8px;padding:12px;background:#0a1a1f;margin:8px 0}
 p{color:#bfd1cd;font-size:14px;margin:0 0 12px}fieldset{margin:0;padding:0;border:none;min-width:0}
 .gallery{max-height:min(40svh,360px);overflow-y:auto;padding:3px 5px 8px;margin:4px -5px 10px;scrollbar-color:#57777a #122327}
 h2{font-size:12px;text-transform:uppercase;letter-spacing:1.6px;color:#bfd1cd;margin:12px 0 6px}
@@ -19,6 +19,9 @@ canvas{display:block;margin:0 auto 5px;width:40px;height:80px;image-rendering:pi
 <main><small>BOT LAB / MULTIPLAYER</small><h1>TigerCraft</h1>
 <form><label for="name">In-game username</label><input id="name" required minlength="3" maxlength="16" pattern="[a-zA-Z0-9_]{3,16}" autocomplete="off" placeholder="e.g. CopperFox">
 <p>Use a nickname, never your real name. Choose 3–16 letters, numbers or underscores.</p>
+<details><summary>Returning on a new device or server?</summary>
+<label for="recovery">Private one-use code from your teacher</label>
+<input id="recovery" type="password" maxlength="16" pattern="[0-9A-Fa-f]{16}" autocomplete="off"></details>
 <fieldset><legend>Choose your skin</legend><label for="category">Show category</label><select id="category"><option value="">All skins</option></select><p id="selection" aria-live="polite"></p><div class="gallery"></div></fieldset>
 <button>Join world →</button><p id="message" role="status"></p></form></main>
 <div id="splash" aria-hidden="true"><span>LOADING TIGERCRAFT...</span></div>
@@ -63,7 +66,7 @@ document.querySelector('form').onsubmit=async e=>{
  button.disabled=true
  message.textContent='Joining the world…'
  try{
- const response=await fetch('/guest-session',{mode:'same-origin',cache:'no-store',headers:{'X-TigerCraft-Join':'__JOIN_TOKEN__','X-Player-Name':name,'X-Player-Suit':skin}})
+ const response=await fetch('/guest-session',{mode:'same-origin',cache:'no-store',headers:{'X-TigerCraft-Join':'__JOIN_TOKEN__','X-Player-Name':name,'X-Player-Suit':skin,'X-Player-Recovery':document.querySelector('#recovery').value.toLowerCase()}})
  if(response.ok){
    if(!(await fetch('/seat')).ok)throw Error('Allow cookies for this site to join.')
    save('tcName',name);save('tcSkin',skin)
@@ -71,7 +74,7 @@ document.querySelector('form').onsubmit=async e=>{
    return
  }
  const reason=(await response.json().catch(()=>({}))).reason
- message.textContent=({name:'Name taken or reserved. Try another nickname.',busy:'Close your other game tab first.',full:'All 20 seats are occupied or reserved.',reload:'Refresh to join the current session.'})[reason]||'World unavailable. Try again after startup.'
+ message.textContent=({name:'Reserved name. Returning players can enter their one-use teacher code.',busy:'Close your other game tab first.',full:'All 20 seats are occupied or reserved.',reload:'Refresh to join the current session.'})[reason]||'World unavailable. Try again after startup.'
  }catch(error){message.textContent=error.message}
  button.disabled=false
 }

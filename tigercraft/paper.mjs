@@ -80,7 +80,9 @@ export function provision(ids, label) {
   if (unexpected.length || existsSync(dir+'/plugins/update')) throw Error('Unexpected plugins or update directory. Inspect '+dir)
   const pin = JSON.stringify(selected,null,2)
   if (existsSync(dir+'/selection.json') && readFileSync(dir+'/selection.json','utf8')!==pin)
-    throw Error('Plugin revision changed. Keep the previous session and use a new SESSION.')
+    throw Error(ids.includes('economy') ?
+      'Economy revision changed. Keep the old session. Export with bash startup.sh --save '+label+' class.tcsave and import into a new SESSION with --load.' :
+      'Plugin revision changed. Keep the previous session and use a new SESSION.')
   const hash='2b1e11c038d4ea44d7932c3bbd00c41b120f7e5b7824dd008fdc4dd18e5e8db1'
   const paper=artifact('https://fill-data.papermc.io/v1/objects/'+hash+'/paper-1.21.11-133.jar',hash)
   // Match the Paperclip download context and avoid a second download per world.

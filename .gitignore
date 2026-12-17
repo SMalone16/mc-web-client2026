@@ -32,3 +32,8 @@ src/react/npmReactComponents.ts
 # TigerCraft local runtime and review records
 /.tigercraft/
 /tigercraft/asset-review.local.json
+
+# Private classroom progress
+*.tcsave
+*.tcsave.*.tmp
+private-codes.txt

@@ -132,12 +132,12 @@
   "economy": {
     "title": "Great Swamp • Settlement and creatures",
     "repo": "SMalone16/MinecraftEconomy",
-    "commit": "964f54938decea22189d80a948519b5ee11147f3",
+    "commit": "62e97e1a26947f6d25ec29503f6977fbbed83568",
     "path": "dist/MinecraftEconomy.jar",
     "name": "MinecraftEconomy",
-    "version": "0.8.0",
+    "version": "0.9.0",
     "api": "1.21.11",
-    "sha256": "06cf50fcf9af81a33521036485b960c7fdbf51be3190f9d2638677bbe9f6484f"
+    "sha256": "1f8e06dce473e3b0d47d7c85f6843fe4c6a869b7ed2d9d2f08c6a7c3f4859024"
   },
   "underwaterworld": {
     "title": "EagleSpongeBob - UnderwaterWorld",

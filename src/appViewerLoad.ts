@@ -13,7 +13,8 @@ export const appGraphicBackends = [
 ]
 
 export const getCurrentGraphicsBackend = () => {
-  const id = options.activeRenderer === 'auto' ? appGraphicBackends[0].id : options.activeRenderer
+  // TigerCraft attaches animated companions and poses to the local scene.
+  const id = process.env.TIGERCRAFT_MULTIPLAYER === 'true' || options.activeRenderer === 'auto' ? appGraphicBackends[0].id : options.activeRenderer
 
   const backend = appGraphicBackends.find(backend => backend.id === id)
   return {

@@ -61,7 +61,9 @@ app.get('/guest-session',(req,res)=>{
   const g=previous||guests.find(g=>!g.token)||guests.find(g=>!g.socket&&Date.now()-g.last>=600000)
   if(!g)return res.status(409).json({reason:'full'})
   const key=req.headers.cookie?.match(/(?:^|;\s*)tc_profile=([0-9a-f]{64})(?:;|$)/)?.[1]
-  const profile=registry.reserve(name,suit,key)
+  if(guests.some(other=>other!==g && other.username?.toLowerCase()===name.toLowerCase() && (other.socket||Date.now()-other.last<600000)))
+    return res.status(409).json({reason:'busy'})
+  const profile=registry.reserve(name,suit,key,req.headers['x-player-recovery'])
   if(!profile)return res.status(409).json({reason:'name'})
   res.cookie('tc_profile',profile.secret,{httpOnly:true,secure:!!space,sameSite:'strict',path:'/',maxAge:31*86400000})
   g.username=profile.username

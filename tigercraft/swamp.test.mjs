@@ -5,7 +5,7 @@ import { Group, Mesh, Raycaster, Vector3, Box3 } from 'three'
 import { forms } from '../src/swampCatalog.mjs'
 import { sculpture } from '../src/swampModels.mjs'
 import { readJournal, profile, traits } from '../src/swampJournal.mjs'
-import { attachSwamp } from '../src/swamp.mjs'
+import { attachSwamp, model } from '../src/swamp.mjs'
 
 test('all 60 card forms have distinct silhouettes, including the duplicate names', () => {
   const signatures = new Set()
@@ -93,6 +93,22 @@ test('server-scoped P, target click, steering, Three.js animation and disconnect
     }
     assert.ok(model.children.length <= 6)
   }
+  bot.mouse = { getCachedRaycastEntity: () => ({id: 2}) }
+  send('Brook|0|0|0|1|-1|0')
+  update()
+  assert.ok(label.textContent.includes(Object.values(forms)[2].name))
+  const delta = change => client.emit('custom_payload', {channel:'pawling:swamp',data:Buffer.from('Brook|0|0|0|1|-1|0|d\n' + change)})
+  delta('2|' + Object.keys(forms)[2] + '|7|1|1|0|17|Strike')
+  update()
+  assert.ok(label.textContent.includes('7/'))
+  delta('-2')
+  draw(220)
+  assert.equal(entities[2].children.length,1)
+  assert.equal(entities[1].children.length,2)
+  client.emit('custom_payload', {channel:'pawling:swamp',data:Buffer.from('!rail1')})
+  events.emit('keydown', {...event,code:'Space'})
+  assert.deepEqual(sent.at(-1), [11])
+  client.emit('custom_payload', {channel:'pawling:swamp',data:Buffer.from('!rail0')})
   send('Brook|0|0|1|1')
   events.emit('keydown', {...event,code:'KeyW'})
   events.emit('keydown', {...event,code:'Space'})
@@ -125,4 +141,21 @@ test('journal covers every form, keeps history and masks stats without an owned 
     portraits.add(page.match(/background-position:[^"]+/)[0])
   }
   assert.equal(portraits.size, 60)
+})
+
+test('96 identical forms share buffers and own separate animation transforms', () => {
+  const rigs=Array.from({length:96},()=>model(new Group(), forms.fernie))
+  const first=rigs[0].root.children[0]
+  let disposals=0
+  first.geometry.addEventListener('dispose',()=>disposals++)
+  for(const rig of rigs){
+    assert.equal(rig.root.children[0].geometry,first.geometry)
+    assert.equal(rig.root.children[0].material,first.material)
+  }
+  rigs[0].update(20,true)
+  assert.notEqual(rigs[0].root.rotation.x,rigs[1].root.rotation.x)
+  rigs[0].dispose()
+  assert.equal(disposals,0)
+  for(const rig of rigs)rig.dispose()
+  assert.equal(disposals,1)
 })

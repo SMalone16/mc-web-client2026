@@ -33,5 +33,16 @@ host=$!
 trap 'kill "$host" 2>/dev/null || true' EXIT
 sleep 1
 kill -0 "$host"
-cd "$dir"
-java -XX:ActiveProcessorCount=4 -Xms1G -Xmx5G -jar paper.jar --nogui
+(cd "$dir" && exec java -XX:ActiveProcessorCount=4 -Xms1G -Xmx5G -jar paper.jar --nogui)
+# Keep the session lock through the snapshot. Stop profile mutations first.
+kill "$host" 2>/dev/null || true
+wait "$host" || true
+trap - EXIT
+if [[ "$dir" == */economy && -s "$dir/profiles.json" && -s "$dir/plugins/MinecraftEconomy/ledger.yml" ]]; then
+  mkdir -p .tigercraft/backups
+  snapshot=".tigercraft/backups/${SESSION:-lab}-$(date -u +%Y%m%dT%H%M%SZ).tcsave"
+  node tigercraft/progress.mjs --save "${SESSION:-lab}" "$snapshot" || {
+    echo "Progress export failed. Keep the original session and inspect the error above." >&2
+    exit 1
+  }
+fi

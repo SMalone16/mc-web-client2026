@@ -176,7 +176,15 @@ export function journalUI (modals, send, mounted) {
   return {
     get open () { return Boolean(host) },
     close,
-    sync () { if (host && !top()) close() },
+    sync (active) {
+      if (host && !top()) close()
+      if (!host || !active) return
+      const pet = data.party.find(p => p.state === 1 && forms[p.key] === active.form)
+      if (pet && active.hp > 0 && pet.hp !== active.hp) {
+        pet.hp = active.hp
+        paint()
+      }
+    },
     show (rows) {
       if (!modals) return
       data = readJournal(rows)

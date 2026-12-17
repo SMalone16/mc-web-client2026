@@ -1,5 +1,6 @@
 # Minecraft Web Client
 
+> **Valley update** • [Move an existing class, restore private saves and ride the railway](docs/VALLEY.md). Economy is activity 14.
 > **Teacher lab** — Run `bash startup.sh` on this branch to select plugins and serve the browser game on 8080. Open the forwarded link, pick a nickname and a robot skin, then join. In Economy, use `/jobs`. [Setup, tested plugins and remaining deployment checks](docs/CLASSROOM.md).
 
 > **TigerCraft development branch:** Start the safe hosting diagnostic with `bash startup.sh --diagnostic`. See [TigerCraft implementation contract](docs/TIGERCRAFT.md) for the migration gates. Do not expose the upstream unrestricted proxy.
