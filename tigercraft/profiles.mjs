@@ -6,10 +6,13 @@ export function profiles(file){
   const digest=value=>createHash('sha256').update(value).digest('hex')
   return {
     find(name){return rows.find(p=>p.username.toLowerCase()===name.toLowerCase())},
-    reserve(name,skin,key){
+    reserve(name,skin,key,code){
       if(!/^[A-Za-z0-9_]{3,16}$/.test(name)||/^(lab\d+|console|admin|server|constructor|__proto__|prototype)$/i.test(name)||Object.hasOwn(Object.prototype,name))return null
       const existing=this.find(name)
-      if(existing&&(!key||existing.owner!==digest(key)))return null
+      if(code&&!existing)return null
+      if(existing&&(!key||existing.owner!==digest(key))){
+        if(!/^[a-f0-9]{16}$/.test(code||'') || !existing.recovery || existing.recovery!==digest(code))return null
+      }
       const secret=key||randomBytes(32).toString('hex')
       const profile={username:existing?.username??name,skin,owner:digest(secret)}
       const next=rows.filter(p=>p!==existing).concat(profile)

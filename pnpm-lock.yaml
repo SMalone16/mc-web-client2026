@@ -182,6 +182,9 @@ importers:
       pretty-bytes:
         specifier: ^6.1.1
         version: 6.1.1
+      prismarine-nbt:
+        specifier: 2.8.0
+        version: 2.8.0
       prismarine-provider-anvil:
         specifier: github:zardoy/prismarine-provider-anvil#everything
         version: https://codeload.github.com/zardoy/prismarine-provider-anvil/tar.gz/c4c47c0ffcc6cebcc85a414d73b1795cbfa2c6b9

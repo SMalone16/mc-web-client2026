@@ -5,6 +5,20 @@ import {WebSocketServer,createWebSocketStream} from 'ws'
 
 export function attachBridge(server, origin, admitProbe, claim) {
   const wss=new WebSocketServer({noServer:true,maxPayload:2**20,perMessageDeflate:false})
+  // Measure the browser hop without decoding, reordering or dropping game packets.
+  const monitor = process.env.TIGERCRAFT_PERF === '1' && setInterval(() => {
+    let backlog = 0, rtt = 0
+    for (const ws of wss.clients) {
+      if (ws.readyState !== 1) continue
+      backlog = Math.max(backlog, ws.bufferedAmount)
+      rtt = Math.max(rtt, ws.lastRTT || 0)
+      if (!ws.probe) {
+        ws.probe = Date.now()
+        ws.ping()
+      } else rtt = Math.max(rtt, Date.now() - ws.probe)
+    }
+    console.log('[TigerCraft] connections=%d maxWS=%dms maxBuffered=%dB', wss.clients.size, rtt, backlog)
+  }, 10000).unref()
   server.on('upgrade',(req,socket,head)=>{
     socket.on('error',()=>socket.destroy())
     const allowed=claim
@@ -16,6 +30,7 @@ export function attachBridge(server, origin, admitProbe, claim) {
       return
     }
     wss.handleUpgrade(req,socket,head,ws=>{
+      if(monitor)ws.on('pong',()=>{if(ws.probe){ws.lastRTT=Date.now()-ws.probe;ws.probe=0}})
       if(!claim)return relay(ws,true)
       const timer=setTimeout(()=>ws.terminate(),8000)
       ws.on('error',()=>ws.terminate())
@@ -46,5 +61,5 @@ export function attachBridge(server, origin, admitProbe, claim) {
       else stream.pipe(loginGuard(seat.username).on('error',close)).pipe(tcp)
       tcp.pipe(stream)
   }
-  return ()=>{for(const ws of wss.clients)ws.terminate();wss.close()}
+  return ()=>{if(monitor)clearInterval(monitor);for(const ws of wss.clients)ws.terminate();wss.close()}
 }
