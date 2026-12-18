@@ -27,22 +27,18 @@ if [[ ! -s dist/index.html || ! -d node_modules/ws || $(cat dist/.lab-revision 2
 fi
 echo "Bot Lab guest mode • 20 named seats • no Microsoft login"
 echo "Lab data: $dir"
-echo "Game on 8080. Wait for Paper Done before sharing the link. Never forward 25565. Type stop in Paper to save."
+echo "Game on 8080. Wait for Paper Done before sharing the link. Never forward 25565."
+if [[ "$dir" == */economy ]]; then
+  echo "Type save in Paper for class.tcsave. Wait for success, then type stop. Stop alone only saves this world."
+  export TIGERCRAFT_ROOT="$PWD"
+fi
 TIGERCRAFT_WORLD="$dir" node tigercraft/game.mjs &
 host=$!
 trap 'kill "$host" 2>/dev/null || true' EXIT
 sleep 1
 kill -0 "$host"
 (cd "$dir" && exec java -XX:ActiveProcessorCount=4 -Xms1G -Xmx5G -jar paper.jar --nogui)
-# Keep the session lock through the snapshot. Stop profile mutations first.
+# Stop the browser gateway before releasing the session lock.
 kill "$host" 2>/dev/null || true
 wait "$host" || true
 trap - EXIT
-if [[ "$dir" == */economy && -s "$dir/profiles.json" && -s "$dir/plugins/MinecraftEconomy/ledger.yml" ]]; then
-  mkdir -p .tigercraft/backups
-  snapshot=".tigercraft/backups/${SESSION:-lab}-$(date -u +%Y%m%dT%H%M%SZ).tcsave"
-  node tigercraft/progress.mjs --save "${SESSION:-lab}" "$snapshot" || {
-    echo "Progress export failed. Keep the original session and inspect the error above." >&2
-    exit 1
-  }
-fi

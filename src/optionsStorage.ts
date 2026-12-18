@@ -7,6 +7,7 @@ import type { AppConfig } from './appConfig'
 import { appStorage } from './react/appStorageProvider'
 import { miscUiState } from './globalState'
 import { defaultOptions } from './defaultOptions'
+import { classroomGraphics } from './classroomGraphics.mjs'
 
 const isDev = process.env.NODE_ENV === 'development'
 const initialAppConfig = process.env?.INLINED_APP_CONFIG as AppConfig ?? {}
@@ -95,6 +96,11 @@ export const options: AppOptions = proxy({
   ...migrateOptions(appStorage.changedSettings),
   ...qsOptions
 })
+
+// Apply before the first renderer and worker snapshots, without rewriting stored preferences.
+if (process.env.TIGERCRAFT_MULTIPLAYER === 'true' && process.env.TIGERCRAFT_PREVIEW_ONLY !== 'true') {
+  Object.assign(options, classroomGraphics(navigator, defaultOptions.rendererWorldPerformance === 'low-energy'))
+}
 
 window.options = window.settings = options
 

@@ -1,15 +1,17 @@
 # Minecraft Web Client
 
+> **Friday class** • `tigercraft` is the default branch. Use `testing` to try changes. Start with `bash startup.sh --lab 14`. In the Paper console type `save`, wait for confirmation and type `stop`. Download the private `class.tcsave` before changing Codespaces.
+>
 > **Valley update** • [Move an existing class, restore private saves and ride the railway](docs/VALLEY.md). Economy is activity 14.
 > **Teacher lab** — Run `bash startup.sh` on this branch to select plugins and serve the browser game on 8080. Open the forwarded link, pick a nickname and a robot skin, then join. In Economy, use `/jobs`. [Setup, tested plugins and remaining deployment checks](docs/CLASSROOM.md).
 
-> **TigerCraft development branch:** Start the safe hosting diagnostic with `bash startup.sh --diagnostic`. See [TigerCraft implementation contract](docs/TIGERCRAFT.md) for the migration gates. Do not expose the upstream unrestricted proxy.
+> **TigerCraft diagnostics:** Start the safe hosting diagnostic with `bash startup.sh --diagnostic`. See [TigerCraft implementation contract](docs/TIGERCRAFT.md) for the migration gates. Do not expose the upstream unrestricted proxy.
 
 ![banner](./docs-assets/banner.jpg)
 
 Minecraft **clone** written in TypeScript using the best modern web technologies. A vanilla-compatible client and integrated server packaged into a single web app.
 
-You can try this out at [mcraft.fun](https://mcraft.fun/), [mcon.vercel.app](https://mcon.vercel.app/), or the GitHub Pages deployment. Every commit from the default (`next`) branch is deployed to [s.mcraft.fun](https://s.mcraft.fun/) and [beta.mcraft.fun](https://beta.mcraft.fun/) - it's usually newer, but might be less stable.
+You can try this out at [mcraft.fun](https://mcraft.fun/), [mcon.vercel.app](https://mcon.vercel.app/), or the GitHub Pages deployment. Every commit from the upstream project’s `next` branch is deployed to [s.mcraft.fun](https://s.mcraft.fun/) and [beta.mcraft.fun](https://beta.mcraft.fun/) - it's usually newer, but might be less stable.
 
 > SAFEST way to join servers.
 >

@@ -7,7 +7,7 @@ import {randomUUID} from 'node:crypto'
 import {gzipSync,gunzipSync} from 'node:zlib'
 import nbt from 'prismarine-nbt'
 import YAML from 'yaml'
-import {saveProgress,loadProgress} from './progress.mjs'
+import {saveProgress,loadProgress,checkpoint} from './progress.mjs'
 import {profiles} from './profiles.mjs'
 
 test('offline transfer preserves inventory, discoveries, currency, jobs, pets and identity',t=>{
@@ -62,4 +62,73 @@ test('offline transfer preserves inventory, discoveries, currency, jobs, pets an
   assert.throws(()=>loadProgress('broken','broken.tcsave'),/checksum/)
   assert.equal(existsSync(dir.replace('/old/','/broken/')),false)
   assert.deepEqual(nbt.parseUncompressed(gunzipSync(readFileSync(dir+dat))).value.Pos.value.value,[666,-28,932])
+})
+
+test('manual class sheet upserts, retains absent users and rejects damaged inputs', t => {
+  const cwd = process.cwd(), root = mkdtempSync(join(tmpdir(),'sheet-'))
+  process.chdir(root)
+  t.after(() => { process.chdir(cwd); rmSync(root,{recursive:true,force:true}) })
+  const dir = '.tigercraft/named-sessions/lab/economy'
+  const plugin = dir+'/plugins/MinecraftEconomy'
+  const player = dir+'/world/playerdata/'
+  mkdirSync(plugin+'/companions',{recursive:true})
+  mkdirSync(player,{recursive:true})
+  const registry = profiles(dir+'/profiles.json')
+  const accounts = {}, jobs = {}
+  const add = name => {
+    const id = randomUUID()
+    registry.reserve(name,'Ember')
+    accounts[id] = {name,cents:1234,day:1,placed:0}
+    jobs[id] = 'MINER'
+    const tags = nbt.comp({DataVersion:nbt.int(4671),Pos:nbt.list(nbt.double([1,2,3])),
+      Inventory:nbt.list(nbt.comp([{Slot:nbt.byte(0),id:nbt.string('minecraft:apple'),count:nbt.int(3)}])),
+      BukkitValues:nbt.comp({'minecrafteconomy:discovery_lily':nbt.byte(2),'minecrafteconomy:discovery_aby':nbt.byte(1)})})
+    writeFileSync(player+id+'.dat',gzipSync(nbt.writeUncompressed(tags)))
+    writeFileSync(plugin+'/companions/'+id+'.party',randomUUID()+',lily,35.5,true,52\n')
+    return id
+  }
+  const file = 'class.tcsave'
+  const save = () => {
+    writeFileSync(plugin+'/ledger.yml',YAML.stringify({schema:3,origin:{x:0,z:0},accounts,jobs}))
+    checkpoint(dir)
+    return JSON.parse(readFileSync(file)).players
+  }
+  const first = add('Fox001'), absent = add('Fox002')
+  assert.equal(existsSync(file),false)
+  assert.equal(save().length,2)
+  delete accounts[absent]
+  delete jobs[absent]
+  delete jobs[first]
+  accounts[first].cents = 7301
+  writeFileSync(plugin+'/companions/'+first+'.party','')
+  for (let i=3;i<=20;i++) add('Fox'+String(i).padStart(3,'0'))
+  const rows = save()
+  assert.equal(rows.length,20)
+  assert.equal(rows[0].account.cents,7301)
+  assert.equal(rows[0].job,null)
+  assert.equal(rows[0].companions,'')
+  assert.equal(rows[1].id,absent)
+  assert.equal(rows[1].job,'MINER')
+  assert.deepEqual(rows[1].seen,['lily','aby'])
+  assert.deepEqual(rows[1].caught,['lily'])
+  assert.deepEqual(rows[1].inventory,[{slot:0,item:'minecraft:apple',count:3}])
+  assert.deepEqual(save(),rows)
+  loadProgress('friday',file)
+  const restored = plugin.replace('/lab/','/friday/')
+  const ledger = YAML.parse(readFileSync(restored+'/transfer.yml','utf8'))
+  assert.equal(Object.keys(ledger.accounts).length,20)
+  assert.equal(ledger.accounts[first].cents,7301)
+  assert.equal(ledger.jobs[first],undefined)
+  assert.match(readFileSync(restored+'/companions/'+absent+'.party','utf8'),/lily,35.5,true,52/)
+  const good = readFileSync(file)
+  const old = readFileSync(player+first+'.dat')
+  rmSync(player+first+'.dat')
+  assert.throws(save,/Missing player inventory/)
+  assert.deepEqual(readFileSync(file),good)
+  writeFileSync(player+first+'.dat',old)
+  const bad = good.toString().replace('7301','7302')
+  writeFileSync(file,bad)
+  assert.throws(save,/checksum/)
+  assert.equal(readFileSync(file,'utf8'),bad)
+  assert.throws(() => loadProgress('broken',file),/checksum/)
 })

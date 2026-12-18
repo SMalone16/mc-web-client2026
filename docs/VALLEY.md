@@ -2,6 +2,22 @@
 
 Economy is activity **14**. Keep the old Codespace until you have downloaded the save, opened the new world and checked a returning player. An update to a running server does not move files between Codespaces.
 
+## Friday quick start
+
+1. Create a [Codespace on tigercraft](https://codespaces.new/SMalone16/mc-web-client2026?ref=tigercraft). Run `bash startup.sh --lab 14` for a fresh class. The default session label is `lab`. Wait for Paper to finish starting and Economy to be ready. Use the 8080 link for play.
+2. At the end of class, finish trades and have players close menus. In the **Paper console** type `save` without a slash. This briefly pauses play and closes open inventories. Wait for **Saved class.tcsave** before typing `stop`. The sheet captures the moment you save. Repeat `save` if anyone keeps playing.
+3. In the Codespace file explorer, right-click `class.tcsave` beside `startup.sh` and select **Download**. Keep it private. The file is excluded from Git and is unencrypted. There is no automatic export or upload.
+4. In a new Codespace upload the file beside `startup.sh` **before launching Economy**. In the terminal run
+
+   ```bash
+   bash startup.sh --load lab class.tcsave
+   bash startup.sh --lab 14
+   ```
+
+5. Give each student only their own one-use code from `.tigercraft/named-sessions/lab/economy/private-codes.txt`. They use their original nickname and **Returning on a new device or server?** on the join page. Check `/assets`, inventory and **P** before retiring the old Codespace. For a restart on the same Codespace use only the launch command.
+
+Each `save` refreshes the rows for the current session by player UUID, adds new students and keeps students absent from this session. The sheet is a checksummed JSON file with names, wallet cents, jobs, inventory summaries, seen and caught species, and full restore data. Do not edit it. Keep separate copies for separate classes. Always import the latest copy before resuming a class on another Codespace. A fresh world with a reused nickname can have the same player ID.
+
 ## Bring the class from an older session
 
 1. In the old Codespace, type `stop` in Paper. Wait for the lab to exit. Check out the updated client branch in that same Codespace. Keep the existing hidden `.tigercraft` directory.
@@ -24,9 +40,9 @@ Economy is activity **14**. Keep the old Codespace until you have downloaded the
 
 ## What moves
 
-The compressed, checksummed file includes profiles and skins, balances, jobs, daily counters, party and sanctuary creatures, inventory, armor, Ender items, XP, discovery flags, stats and advancements. It omits terrain, builds, placed containers, deeds, permissions and server configuration. Players arrive on Main Street. Position, velocity, beds, old vehicle links and world references reset. Daily counters start on the new world's day zero.
+The transfer file includes profiles and skins, balances, jobs, daily counters, party and sanctuary creatures, inventory, armor, Ender items, XP, discovery flags, stats and advancements. It omits terrain, builds, placed containers, deeds, permissions and server configuration. Players arrive on Main Street. Position, velocity, beds, old vehicle links and world references reset. Daily counters start on the new world's day zero.
 
-On a clean `stop` after play the launcher saves another timestamped file in `.tigercraft/backups/`. Copy it outside the Codespace for safekeeping. Snapshots are private and unencrypted. They do not replace whole-world backups for an exact rollback. The exporter refuses overwrite and checks for missing player files. If you see a save error, keep the source session, check disk space and logs and use the last verified backup.
+Normal local persistence continues. A clean `stop` saves the local world only. A manual `save` validates the new sheet before replacing the previous one. If a save fails, keep the source session, check disk space and logs, and retain the last verified download. For a stopped session use the offline `--save` command above with an unused filename. The older compressed format is still supported. Neither format is a whole-world backup.
 
 ## Main Street
 

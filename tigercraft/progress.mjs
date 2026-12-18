@@ -1,4 +1,4 @@
-// Offline only. The launcher holds the same exclusive lock as lab.sh.
+// The launcher holds the lab lock. Live checkpoints run inside the console save barrier.
 // Never extract a user-supplied path or copy a world, plug-in or permission file.
 import {createHash, randomBytes} from 'node:crypto'
 import {mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync, renameSync, rmSync, mkdtempSync, linkSync, statSync} from 'node:fs'
@@ -79,8 +79,7 @@ function validate (data) {
     throw Error('Missing player inventory. Stop Paper cleanly and verify the original session.')
   return ledger
 }
-export function saveProgress (label, file) {
-  const dir = session(label)
+function collect (dir) {
   const data = {format:'TigerCraft-1.21.11-v1', created:new Date().toISOString(),
     profiles:JSON.parse(readFileSync(join(dir,'profiles.json'))),
     ledger:portable(YAML.parse(readFileSync(join(dir,plugin,'ledger.yml'),'utf8')))}
@@ -97,6 +96,10 @@ export function saveProgress (label, file) {
     }
   }
   validate(data)
+  return data
+}
+export function saveProgress (label, file) {
+  const data = collect(session(label))
   const payload = Buffer.from(JSON.stringify(data))
   if(payload.length>limit) throw Error('Progress snapshot too large')
   const tmp = file+'.'+randomBytes(8).toString('hex')+'.tmp'
@@ -106,15 +109,94 @@ export function saveProgress (label, file) {
   } finally { rmSync(tmp,{force:true}) }
   console.log('Saved',data.playerdata.length,'players to',file)
 }
-export function loadProgress (label, file) {
-  const dir = session(label)
-  if(existsSync(dir))throw Error('Use a NEW SESSION. Existing data will not be overwritten.')
+// One private, checksummed JSON sheet. Inventory and journal summaries are
+// readable. The compressed player NBT retains exact item components and flags.
+const sheetFormat = 'TigerCraft-1.21.11-sheet-v2'
+function rows (data) {
+  const files = Object.fromEntries(Object.keys(groups).map(k => [k, new Map(data[k])]))
+  const profiles = new Map(data.profiles.map(p => [p.username, p]))
+  return Object.entries(data.ledger.accounts).map(([id, account]) => {
+    const {username,skin,owner} = profiles.get(account.name)
+    const playerdata = files.playerdata.get(id)
+    const tags = nbt.parseUncompressed(gunzipSync(Buffer.from(playerdata,'base64'),{maxOutputLength:16*1024*1024})).value
+    const inventory = (tags.Inventory?.value.value || []).map(item => ({
+      slot:item.Slot?.value, item:item.id?.value, count:item.count?.value ?? 1
+    }))
+    const seen = [], caught = []
+    const prefix = 'minecrafteconomy:discovery_'
+    for (const [key,flag] of Object.entries(tags.BukkitValues?.value || {})) {
+      if (!key.startsWith(prefix)) continue
+      if (flag.value >= 1) seen.push(key.slice(prefix.length))
+      if (flag.value === 2) caught.push(key.slice(prefix.length))
+    }
+    return {username,id,account,job:data.ledger.jobs[id] ?? null,inventory,seen,caught,
+      skin,owner,companions:files.companions.get(id),playerdata,
+      stats:files.stats.get(id),advancements:files.advancements.get(id)}
+  })
+}
+function fromRows (players) {
+  const ledger = {schema:3,origin:{x:0,z:0},accounts:{},jobs:{}}
+  const data = {format:'TigerCraft-1.21.11-v1',profiles:[],ledger,playerdata:[],companions:[],stats:[],advancements:[]}
+  for (const row of players) {
+    const {id,username,skin,owner,account,job} = row
+    if (!uuid.test(id) || Object.hasOwn(ledger.accounts,id) || account.name !== username)
+      throw Error('Duplicate or mismatched student identity')
+    data.profiles.push({username,skin,owner})
+    ledger.accounts[id] = account
+    if (job !== null) ledger.jobs[id] = job
+    for (const group of Object.keys(groups)) {
+      if (row[group] !== undefined) data[group].push([id,row[group]])
+    }
+  }
+  validate(data)
+  return data
+}
+export function checkpoint (dir) {
+  const file = resolve('class.tcsave')
+  const current = rows(collect(dir))
+  const previous = existsSync(file) ? rows(readProgress(file)) : []
+  const byId = new Map(previous.map(p => [p.id,p]))
+  for (const row of current) {
+    const old = byId.get(row.id)
+    if (old && old.username !== row.username) throw Error('Conflicting username for saved UUID')
+    // A new row is a complete replacement. Quitting a job or losing the
+    // last companion must not resurrect data from the previous checkpoint.
+    byId.set(row.id,row)
+  }
+  const players = [...byId.values()].sort((a,b) => a.username.localeCompare(b.username))
+  fromRows(players) // also catches duplicate names with different UUIDs
+  const payload = JSON.stringify({format:sheetFormat,created:new Date().toISOString(),
+    checksum:hash(JSON.stringify(players)),players},null,2)
+  if (Buffer.byteLength(payload)>limit) throw Error('Class sheet too large')
+  const tmp = file+'.'+randomBytes(8).toString('hex')+'.tmp'
+  try {
+    writeFileSync(tmp,payload,{mode:0o600,flag:'wx',flush:true})
+    readProgress(tmp)
+    renameSync(tmp,file)
+  } finally { rmSync(tmp,{force:true}) }
+  console.log('Class sheet:',current.length,'current,',players.length-current.length,'retained,',players.length,'total.')
+}
+
+function readProgress (file) {
   if(statSync(file).size>limit+65536)throw Error('Progress file too large')
   const raw = readFileSync(file)
+  if (raw[0] === 123) {
+    const {format, players, checksum} = JSON.parse(raw)
+    if (format !== sheetFormat || !Array.isArray(players) || hash(JSON.stringify(players)) !== checksum)
+      throw Error('Invalid sheet or checksum mismatch')
+    return fromRows(players)
+  }
   const payload = gunzipSync(raw.subarray(65),{maxOutputLength:limit})
   if(hash(payload)!==raw.subarray(0,64).toString()) throw Error('Progress checksum mismatch')
   const data = JSON.parse(payload)
-  const ledger = validate(data)
+  validate(data)
+  return data
+}
+export function loadProgress (label, file) {
+  const dir = session(label)
+  if(existsSync(dir))throw Error('Use a NEW SESSION. Existing data will not be overwritten.')
+  const data = readProgress(file)
+  const ledger = portable(data.ledger)
   mkdirSync(dirname(dir),{recursive:true})
   const stage = mkdtempSync(dir+'-import-')
   function put (key,value) {
@@ -145,7 +227,10 @@ export function loadProgress (label, file) {
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   const [, , action,label,file] = process.argv
-  if (!file?.endsWith('.tcsave') || !['--save','--load'].includes(action)) throw Error('Use --save or --load SESSION FILE.tcsave')
-  if(action==='--save')saveProgress(label,file)
+  if (action === '--checkpoint') {
+    if (session(dirname(label).split('/').pop()) !== label) throw Error('Unexpected Economy session path')
+    checkpoint(label)
+  } else if (!file?.endsWith('.tcsave') || !['--save','--load'].includes(action)) throw Error('Use --save or --load SESSION FILE.tcsave')
+  else if(action==='--save')saveProgress(label,file)
   else loadProgress(label,file)
 }

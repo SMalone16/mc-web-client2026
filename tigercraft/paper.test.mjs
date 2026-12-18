@@ -12,7 +12,8 @@ test('catalog pins all legacy activities and authenticated download inputs',()=>
     assert.match(p.path,/^dist\/[a-zA-Z0-9.-]+\.jar$/)
     assert.ok(['1.21','1.21.11'].includes(p.api))
   }
-  assert.equal(catalog.economy.version,'0.9.0')
+  assert.equal(catalog.economy.version,'0.9.1')
+  assert.equal(catalog.economy.api,'1.21.11')
   assert.equal(catalog.eaglervators.version,'1.0.1')
 })
 test('stable world keys and incompatible activities',()=>{

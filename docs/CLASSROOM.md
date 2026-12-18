@@ -1,4 +1,4 @@
-# TigerCraft classroom lab • December 14, 2026
+# TigerCraft classroom lab • December 18, 2026
 
 For Economy 0.9, use the [Valley migration and performance guide](VALLEY.md) before changing sessions.
 
@@ -10,17 +10,17 @@ For Economy 0.9, use the [Valley migration and performance guide](VALLEY.md) bef
 bash startup.sh
 ```
 
-All plugins start off. Type a number and press Enter to toggle it. Repeat to switch it off. Press Enter on a blank line to launch your selection, including vanilla if empty. Use 0 to clear, U to toggle Undercity or Q to quit. You can also use `bash startup.sh --lab 14` for Economy. Review the Minecraft EULA on first use. Wait for Paper's Done message and the activity's own initialization. Open 8080. Pick a nickname and a skin, then click Join world. In Economy type /jobs and confirm a profession with the emerald. In the Paper terminal type `plugins` to check enabled names, `tps` and `mspt` for server timing, then `stop` to save. Running `bash startup.sh --diagnostic` retains the browser-only diagnostic. If the page still shows network checks, stop the old process, update tigercraft and run the default command.
+All plugins start off. Type a number and press Enter to toggle it. Repeat to switch it off. Press Enter on a blank line to launch your selection, including vanilla if empty. Use 0 to clear, U to toggle Undercity or Q to quit. You can also use `bash startup.sh --lab 14` for Economy. Review the Minecraft EULA on first use. Wait for Paper's Done message and the activity's own initialization. Open 8080. Pick a nickname and a skin, then click Join world. In Economy type /jobs and confirm a profession with the emerald. In the Paper terminal type `plugins` to check enabled names, `tps` and `mspt` for server timing, then in Economy type `save`, wait for confirmation and type `stop`. Running `bash startup.sh --diagnostic` retains the browser-only diagnostic. If the page still shows network checks, stop the old process, update tigercraft and run the default command.
 
 ## Skin gallery and branding
 
 The login and game loader reuse the original TigerCraft splash from the legacy repo. The gallery contains six original robot suits and 22 new original wide-arm designs grouped into Adventurers, Heroes, Fantasy and Animals. The nine Minecraft classic wide-arm textures are also listed if present and valid in the existing locally built entity assets; no new Mojang textures are downloaded or committed. See [asset register](TIGERCRAFT-ASSETS.md). Existing skin IDs and profile ownership are preserved. Choose another skin using the same nickname to change your appearance. The gallery never loads from external skin sites or accepts unmoderated uploads.
 
-Keep classroom development on `tigercraft`; `next` is the base web client. Review and test upstream changes before integrating them.
+Use `tigercraft` for class. Try changes on `testing`, then merge verified work into `tigercraft` and bring `testing` back in sync.
 
 ## Browser playtest
 
-The first run installs locked dependencies and compiles the supplied client locally before starting Paper. Subsequent runs reuse the build at the same commit. Use `REBUILD_CLIENT=1 bash startup.sh` after local edits. This build uses three chunks of client render distance on ChromeOS or devices reporting four or fewer logical cores, four on other devices, omits optional sounds, and disables singleplayer. Do not run the upstream proxy.
+The first run installs locked dependencies and compiles the supplied client locally before starting Paper. Subsequent runs reuse the build at the same commit. Use `REBUILD_CLIENT=1 bash startup.sh` after local edits. ChromeOS, weak GPUs and devices reporting at most four logical cores or 4 GB of memory start at two chunks and 1× resolution with shadows, moving grass, clouds and texture animation off. Capable desktops start at four chunks with shadows, smooth textures, antialiasing and automatic resolution. Both retain creatures and signs, target up to 60 FPS and reduce background rendering. Device selection happens locally at startup. Do not run the upstream proxy.
 
 Use the terminal URL in a full Chrome tab. For approved student testing, share just the forwarded 8080 HTTPS link with your group. A private Codespaces port requires GitHub access. If permitted, change only 8080 to Public for the session and return it to Private after testing. Anyone with access to the link can choose a nickname and join. Never enter a real name or password. Guest slots are per browser profile, one connected tab per profile. Refresh the same tab to reconnect. A disconnected seat is reserved for ten minutes. Use separate devices or isolated browser profiles for concurrent testing.
 
