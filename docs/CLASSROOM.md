@@ -1,6 +1,6 @@
 # TigerCraft classroom lab • December 18, 2026
 
-For Economy 0.9, use the [Valley migration and performance guide](VALLEY.md) before changing sessions.
+For Economy 0.10, use the [Valley migration and performance guide](VALLEY.md) before changing sessions.
 
 **Economy 14** now includes [Great Swamp creatures and controls](GREAT-SWAMP.md). Start with a fresh session label.
 

@@ -28,6 +28,7 @@ function joint (parts, x, y, z) {
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
   // Lighting is baked into vertex colors. MeshBasicMaterial needs no normals.
   geometry.computeBoundingSphere()
+  geometry.computeBoundingBox()
   const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
     vertexColors: true, fog: false, toneMapped: false, transparent: false,
     depthTest: true, depthWrite: true, side: THREE.DoubleSide
@@ -52,7 +53,17 @@ function template (form) {
     root.add(mesh)
     joints.set(name, mesh)
   }
-  root.scale.setScalar(form.scale / 16)
+  // Keep the artwork inside the server clearance, including diagonals.
+  // Calculate once per species, without resizing the model as it walks.
+  let radius = 0, height = 0
+  for (const part of parts) {
+    const x = Math.abs(part.x) + part.width / 2
+    const z = Math.abs(part.z) + part.depth / 2
+    const y = part.y + part.height / 2
+    radius = Math.max(radius, Math.hypot(x, z))
+    height = Math.max(height, y)
+  }
+  root.scale.setScalar(form.scale * Math.min(1 / 16, .68 / radius, 1.10 / height))
   root.name = 'swamp-form'
   return { root, names: [...joints.keys()], uses: 0 }
 }
@@ -68,6 +79,8 @@ export function model (entity, form) {
   const visible = original?.visible
   entity.add(root)
   let last = entity.position.clone(), stride = 0
+  const pose = new THREE.Matrix4()
+  const pitch = new THREE.Matrix4()
   const airborne = ['fly', 'soar'].includes(form.motion)
   const aquatic = ['swim', 'boat'].includes(form.motion)
   return {
@@ -79,17 +92,25 @@ export function model (entity, form) {
       last.copy(entity.position)
       const wave = Math.sin(t * (.009 + form.pace * .00015))
       const flap = wave * (airborne ? .63 : .12 + .24 * stride)
-      const walk = wave * stride * .55
+      const walk = wave * stride * .38
+      root.rotation.x = attacking ? -.12 : aquatic ? wave * .06 : 0
+      pitch.makeRotationX(root.rotation.x)
+      let bottom = Infinity
       for (const [name, mesh] of joints) {
         if (name === 'stepA') mesh.rotation.x = walk
         if (name === 'stepB') mesh.rotation.x = -walk
         if (name === 'tail') mesh.rotation.y = wave * (aquatic ? .54 : .18)
         if (name === 'left') mesh.rotation.z = -flap
         if (name === 'right') mesh.rotation.z = flap
+        // Project each joint's lowest animated corner onto the feet plane.
+        mesh.updateMatrix()
+        const a = pose.multiplyMatrices(pitch, mesh.matrix).elements
+        const { min, max } = mesh.geometry.boundingBox
+        bottom = Math.min(bottom, a[13] + a[1] * (a[1] < 0 ? max.x : min.x) +
+          a[5] * (a[5] < 0 ? max.y : min.y) + a[9] * (a[9] < 0 ? max.z : min.z))
       }
-      root.position.y = (airborne ? .09 : .018) * (1 + Math.sin(t * .005)) + Math.abs(walk) * .07
-      root.rotation.x = attacking ? -.26 : aquatic ? wave * .06 : 0
-      root.position.z = attacking ? -.14 : 0
+      root.position.y = Math.max(0, -bottom * root.scale.y) +
+        (airborne ? .055 * form.scale * (1 + Math.sin(t * .005)) : 0)
     },
     dispose () {
       if (disposed) return

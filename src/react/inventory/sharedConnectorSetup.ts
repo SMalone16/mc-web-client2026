@@ -3,6 +3,7 @@ import { flat } from '@xmcl/text-component'
 import PItem from 'prismarine-item'
 import type { Item } from 'prismarine-item'
 import { renderSlot } from 'minecraft-renderer/src/three/renderSlot'
+import { applyComponents, wearInfo, enchantList } from '../../classroomTools.mjs'
 import { getItemModelName, getItemNameRaw, RenderItem } from '../../mineflayer/items'
 import { inventoryBundledConfig } from './inventoryTexturesConfig'
 
@@ -152,7 +153,7 @@ export function buildItemMapper (version: string) {
     try {
       const slot = new PrismarineItem(raw.type, raw.count, raw.metadata ?? 0) as Item & RenderItem
       if (raw.nbt) (slot as any).nbt = raw.nbt
-      if (raw.components) (slot as any).components = raw.components
+      applyComponents(slot, raw.components)
 
       const { texture, blockTexture } = resolveItemTextures({
         name: slot.name,
@@ -173,11 +174,8 @@ export function buildItemMapper (version: string) {
         ...(lore.length ? { lore } : {}),
         texture,
         blockTexture,
-        durability: (typeof slot.maxDurability === 'number' && typeof slot.durabilityUsed === 'number')
-          ? slot.maxDurability - slot.durabilityUsed
-          : undefined,
-        maxDurability: (slot.maxDurability ?? undefined) as number | undefined,
-        enchantments: slot.enchants?.map((e: any) => ({ name: e.name, level: e.lvl })),
+        ...wearInfo(slot),
+        enchantments: enchantList(slot, bot.registry).map((e: any) => ({ name: e.name, level: e.lvl })),
       }
     } catch {
       return mapped

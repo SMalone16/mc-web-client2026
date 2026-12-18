@@ -2,6 +2,7 @@ import { createMouse } from 'mineflayer-mouse'
 import { Bot } from 'mineflayer'
 import { Block } from 'prismarine-block'
 import { getThreeJsRendererMethods } from 'minecraft-renderer/src/three/threeJsMethods'
+import { withMiningTags } from '../../classroomTools.mjs'
 import { isGameActive, showModal } from '../../globalState'
 
 import { isCypress } from '../../standaloneUtils'
@@ -45,6 +46,10 @@ function cursorBlockDisplay (bot: Bot) {
 }
 
 export default (bot: Bot) => {
+  // The mouse plugin captures bot.digTime at installation.
+  if (process.env.TIGERCRAFT_MULTIPLAYER === 'true' && bot.version === '1.21.11') {
+    bot.digTime = withMiningTags(bot.digTime, bot)
+  }
   bot.loadPlugin(createMouse({
     useMineflayerInteractMethods: false,
     preventVehicleInteraction: false,

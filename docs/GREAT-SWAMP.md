@@ -10,13 +10,13 @@ Wait for **Great Swamp • 60 forms**, **Minecraft Economy ready**, and **Done**
 
 ## Five-minute field test
 
-1. Look for the green, orange and red stripes at Frost Mart. Buy a ball, or walk out of town and gather resources. Craft redstone dust with a copper, iron or gold ingot or diamond. Aim at a wild creature, check the name and level above the crosshair, then right-click to throw. Diamond guarantees a full-health common catch.
+1. Look for the light blue awning and red cross at Frost Mart. Buy a ball, or walk out of town and gather resources. Craft redstone dust with a copper, iron or gold ingot or diamond. Aim at a wild creature, check the name and level above the crosshair, then right-click to throw. Full-health common odds are 45% for copper, 65% for iron, 85% for gold and 100% for diamond. Wild creatures take 10× damage, so check HP before the next hit.
 2. Press **P**. Check the Field guide for seen and captured forms. Seen entries show base stats. Choose a party portrait and click Call. Click the companion with either button, aim at a mob and click again. A hit consumes the order. Try again after the cooldown. PvP requires wilderness.
 3. Right-click the bright counter on the right at Frost Mart for free healing. Buy a $15 ice on the left for 60 seconds of double catch chance. Buy tonics from the General Store and use them from a companion’s profile. Zero HP is permanent. With three slots filled, a fourth throw is blocked.
 4. Buy land and check the special chest at the deed center. Deposit using the top row, reopen from another deed and withdraw from the lower rows.
 5. Call a rideable form and choose Ride on its P profile. Move with WASD, look to turn, use Space to jump or climb, Left Ctrl to descend, R to aim and Shift to leave. Try Fernie on land, Jawsnapper on water and Hybird in flight.
 
-[Open the creature field guide](https://github.com/SMalone16/MinecraftEconomy/blob/964f54938decea22189d80a948519b5ee11147f3/GREAT-SWAMP.md)
+[Open the creature field guide](https://github.com/SMalone16/MinecraftEconomy/blob/main/GREAT-SWAMP.md)
 
 ## Developer checks
 

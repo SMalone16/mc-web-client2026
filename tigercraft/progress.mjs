@@ -46,9 +46,9 @@ function relocate (bytes) {
   for (const k of ['WorldUUIDMost','WorldUUIDLeast','world','RootVehicle','SpawnX','SpawnY','SpawnZ','SpawnAngle',
     'SpawnDimension','SpawnForced','SpawnWorld','respawn','LastDeathLocation','enteredNetherPosition','PortalCooldown',
     'SleepingX','SleepingY','SleepingZ','Leash']) delete tags[k]
-  tags.Pos = nbt.list(nbt.double([.5,67,3.5]))
+  tags.Pos = nbt.list(nbt.double([-2.5,67,36.5]))
   tags.Motion = nbt.list(nbt.double([0,0,0]))
-  tags.Rotation = nbt.list(nbt.float([180,0]))
+  tags.Rotation = nbt.list(nbt.float([90,0]))
   tags.Dimension = nbt.string('minecraft:overworld')
   tags.FallDistance = nbt.float(0)
   tags.fall_distance = nbt.double(0)

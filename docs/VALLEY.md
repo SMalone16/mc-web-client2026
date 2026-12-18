@@ -46,9 +46,17 @@ Normal local persistence continues. A clean `stop` saves the local world only. A
 
 ## Main Street
 
-Head west for the shared brick storefronts. From north to south they are the Farm, Sawmill, Butcher, Land Office, General Store, Frost Mart and Clinic, Mining Guild and Armory. The spring is just east of spawn. The north fields are for Farmers. Use `/jobs` anywhere and the emerald row to join. First job is free. A switch costs $5. A separate message confirms the disk save.
+Economy 0.10.0 needs a new session for the new storefronts and gentler mountains. Follow the transfer steps above to keep student progress. New and imported players face the General Store at the southwest corner. Use `/spawn` inside the settlement to return. The existing wilderness restriction still applies.
+
+Walk north along the brick storefronts from the General Store (Z 36) to Valley Diner (Z 27), Armory, Mining Guild, Frost Mart and Clinic, Land Office, Butcher, Sawmill and Farm. Use the yellow diner sign or chef to buy a single serving. The spring is near the center of town. The north fields are for Farmers. Use `/jobs` anywhere and the emerald row to join. First job is free. A switch costs $5. A separate message confirms the disk save.
 
 Click the powered rail at X 9 to ride north toward the fields and mountain lake, or X 13 for the southern swamp. Space exits anywhere. Both tracks run between Z −158 and +158. The opposite track brings you back. Right-click your own rideable companion to mount it. Use R to aim while mounted and Shift to dismount. On foot, left-click your companion to aim and click a target. Wild creatures are safe from certain attacks on protected land.
+
+## Quick gameplay checks
+
+- Hold a tool or weapon and check remaining durability in the sidebar. Mine iron, copper or redstone ore on solid ground with an unenchanted iron pickaxe. It should take about 0.75 seconds before network delay. Diamond takes about 0.60 seconds. Deepslate takes longer.
+- Sell plain goods at the store. Left-click sells one, right-click sells up to eight and Shift-click sells up to 32. The wallet updates in place. Clicks less than 60 ms apart are ignored. Wait for confirmation before leaving the menu.
+- Watch a creature approach a wall and ride toward a low ceiling. Check that the creature stops or jumps over an obstacle with enough room. Aim to check HP. Wild creatures take 10× damage. Captured companions take normal damage.
 
 ## Check classroom performance
 

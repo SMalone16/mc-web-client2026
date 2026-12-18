@@ -1,3 +1,5 @@
+import { clickPacket } from '../../classroomTools.mjs'
+
 export default () => {
   // not plugin so its loaded earlier
   customEvents.on('mineflayerBotCreated', () => {
@@ -40,6 +42,9 @@ const botInit = () => {
     //     return
     //   }
     // }
+    if (process.env.TIGERCRAFT_MULTIPLAYER === 'true' && bot.version === '1.21.11' && name === 'window_click') {
+      data = clickPacket(data)
+    }
     if (name === 'settings') {
       data['viewDistance'] = Math.max(data['viewDistance'], 3)
     }

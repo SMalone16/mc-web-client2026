@@ -12,6 +12,7 @@ import {
   type JEIItem,
   type RecipeGuide,
 } from 'minecraft-inventory/src'
+import { withSaleButtons } from '../../classroomTools.mjs'
 import { useAppScale } from '../../scaleInterface'
 import { activeModalStack, hideCurrentModal, openOptionsMenu } from '../../globalState'
 import { options } from '../../optionsStorage'
@@ -48,7 +49,7 @@ export const Inventory = () => {
   const connector = useMemo(() => {
     if (!inventoryType) return null
     const Item = PItem(bot.version)
-    return createMineflayerConnector(bot as MineflayerBot, {
+    const inventory = createMineflayerConnector(bot as MineflayerBot, {
       itemMapper: buildItemMapper(bot.version),
       formatTitle: formatWindowTitle,
       computeAnvilCost (item1, item2) {
@@ -61,6 +62,10 @@ export const Inventory = () => {
         }
       },
     })
+    if (process.env.TIGERCRAFT_MULTIPLAYER === 'true' && bot.version === '1.21.11') {
+      inventory.sendAction = withSaleButtons(bot, inventory.sendAction)
+    }
+    return inventory
   }, [textureVersion, !!inventoryType])
 
   // Destroy connector on unmount — handles E-key close (unmount without handleClose)

@@ -159,3 +159,24 @@ test('96 identical forms share buffers and own separate animation transforms', (
   for(const rig of rigs)rig.dispose()
   assert.equal(disposals,1)
 })
+
+test('animated bodies stay above their feet and inside the movement clearance',()=>{
+  for (const form of Object.values(forms)) {
+    const entity = new Group(), rig = model(entity,form)
+    const point = new Vector3()
+    for(let frame=0; frame<32; frame++){
+      entity.position.x+=.1
+      rig.update(frame*57,frame%2===0)
+      entity.updateMatrixWorld(true)
+      for(const mesh of rig.root.children){
+        const attr=mesh.geometry.attributes.position
+        for(let i=0;i<attr.count;i++){
+          point.fromBufferAttribute(attr,i).applyMatrix4(mesh.matrixWorld).sub(entity.position)
+          if(point.y<-.00001 || point.y>1.32*form.scale || Math.hypot(point.x,point.z)>.76*form.scale)
+            assert.fail(form.name+' bounds '+point.toArray().map(v=>v/form.scale))
+        }
+      }
+    }
+    rig.dispose()
+  }
+})
