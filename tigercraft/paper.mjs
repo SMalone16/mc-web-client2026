@@ -69,6 +69,13 @@ function buildWrestling (p, dir, destination) {
   }
 }
 
+// The motion-only 1.0.1 patch preserves 1.0.0 terrain, player data and JAR path.
+// Keep every other session revision guarded, including future Winter releases.
+export function winterMotionUpgrade(ids, previous) {
+  return ids.length === 1 && ids[0] === 'winter' && catalog.winter.version === '1.0.1' &&
+    createHash('sha256').update(previous).digest('hex') === 'ac30b44f3d109b09264361b66d3b8c411cf85e6b764c849b9d78ef8c2eb48cc5'
+}
+
 export function provision(ids, label) {
   if (!/^[a-zA-Z0-9_-]{1,40}$/.test(label)) throw Error('Use 1–40 letters, digits, underscores or hyphens for SESSION')
   const dir = root+'/named-sessions/'+label+'/'+(ids.join('+')||'vanilla')
@@ -79,7 +86,8 @@ export function provision(ids, label) {
   const unexpected = readdirSync(dir+'/plugins').filter(x=>/\.jar$/i.test(x)&&!names.includes(x))
   if (unexpected.length || existsSync(dir+'/plugins/update')) throw Error('Unexpected plugins or update directory. Inspect '+dir)
   const pin = JSON.stringify(selected,null,2)
-  if (existsSync(dir+'/selection.json') && readFileSync(dir+'/selection.json','utf8')!==pin)
+  const previous = existsSync(dir+'/selection.json') ? readFileSync(dir+'/selection.json','utf8') : null
+  if (previous !== null && previous !== pin && !winterMotionUpgrade(ids, previous))
     throw Error(ids.includes('economy') ?
       'Economy revision changed. Keep the old session. Export with bash startup.sh --save '+label+' class.tcsave and import into a new SESSION with --load.' :
       'Plugin revision changed. Keep the previous session and use a new SESSION.')
