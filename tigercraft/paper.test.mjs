@@ -4,7 +4,7 @@ import {catalog,select,provision} from './paper.mjs'
 import {handshake,parseStatus} from './status.mjs'
 
 test('catalog pins all legacy activities and authenticated download inputs',()=>{
-  assert.equal(Object.keys(catalog).length,18)
+  assert.equal(Object.keys(catalog).length,19)
   for(const p of Object.values(catalog)){
     assert.match(p.repo,/^SMalone16\/[a-zA-Z0-9.-]+$/)
     assert.match(p.commit,/^[a-f0-9]{40}$/)

@@ -1,5 +1,7 @@
 # Minecraft Web Client
 
+> **Winter Break** • Run `SESSION=lantern bash startup.sh --lab 19` in a fresh session. [Lantern Hollow guide and controls](https://github.com/SMalone16/WinterBreak26#readme).
+
 > **Friday class** • `tigercraft` is the default branch. Use `testing` to try changes. Start with `bash startup.sh --lab 14`. In the Paper console type `save`, wait for confirmation and type `stop`. Download the private `class.tcsave` before changing Codespaces.
 >
 > **Valley update** • [Move an existing class, restore private saves and ride the railway](docs/VALLEY.md). Economy is activity 14.

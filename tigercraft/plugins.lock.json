@@ -185,5 +185,15 @@
       "plugin.yml": "a4c5e9a25dd7ffa46ebf7160243e651b2a715b7156fad974850a1f1340938c57",
       "src/club/Mat.java": "6d7059dd894ea98ce6a228648afd99de58f4e047da4dd231ea71dc299282646b"
     }
+  },
+  "winter": {
+    "title": "Winter Break • Lantern Hollow",
+    "repo": "SMalone16/WinterBreak26",
+    "commit": "8c92317ab99245cb4f92d6015eb327e5dab84968",
+    "path": "dist/WinterBreak26.jar",
+    "name": "WinterBreak26",
+    "version": "1.0.0",
+    "api": "1.21.11",
+    "sha256": "176c4f4d2c6987497d5a539ce6e0b9920dd7ea55ad4160fbee68d8acd318c9eb"
   }
 }

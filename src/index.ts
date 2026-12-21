@@ -10,6 +10,7 @@ import './mineflayer/scoreboardCompat'
 import { poseController, wrestlingView } from './wrestlingPoses.mjs'
 import { attachWrestling } from './wrestling.mjs'
 import { attachSwamp } from './swamp.mjs'
+import { attachWinter } from './winter.mjs'
 import customChannels from './customChannels'
 import './globalDomListeners'
 import './displayRotation'
@@ -706,6 +707,7 @@ export async function connect (connectOptions: ConnectOptions) {
     if (process.env.TIGERCRAFT_MULTIPLAYER === 'true' && !singleplayer && !localReplaySession && !p2pMultiplayer) {
       attachWrestling(bot._client, () => isGameActive(true), poseController(bot, appViewer, () => (globalThis as any).world))
       attachSwamp(bot, () => isGameActive(true), () => (globalThis as any).world, { showModal, hideModal, activeModalStack })
+      attachWinter(bot, appViewer, () => (globalThis as any).world)
     }
     if (connectOptions.viewerWsConnect) {
       void onBotCreatedViewerHandler()
