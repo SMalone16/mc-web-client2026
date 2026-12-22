@@ -1,6 +1,6 @@
 # Minecraft Web Client
 
-> **Winter Break** • Run `SESSION=lantern bash startup.sh --lab 19` to start or resume. Winter 1.1.0 upgrades 1.0.0 and 1.0.1 worlds in place. Reload each browser after restarting Paper. [Lantern Hollow guide and controls](https://github.com/SMalone16/WinterBreak26#readme).
+> **Winter Break** • Run `SESSION=lantern bash startup.sh --lab 19` to start or resume. Winter 1.2.0 upgrades 1.0.0, 1.0.1 and 1.1.0 worlds in place. Ring the bell under the red awning near spawn to start Santa’s voiced two-house route. Reload each browser after restarting Paper. [Lantern Hollow guide and controls](https://github.com/SMalone16/WinterBreak26#readme).
 
 > **Friday class** • `tigercraft` is the default branch. Use `testing` to try changes. Start with `bash startup.sh --lab 14`. In the Paper console type `save`, wait for confirmation and type `stop`. Download the private `class.tcsave` before changing Codespaces.
 >

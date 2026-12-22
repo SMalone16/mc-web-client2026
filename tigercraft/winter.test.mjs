@@ -185,13 +185,17 @@ test('normal walking and real player_input survive the local collision step and 
   for(const event of ['physicsTickBegin','entityPhysicsTick','forcedMove'])assert.equal(bot.listenerCount(event),0)
 })
 
-test('both released winter sessions can upgrade in place',()=>{
+test('all three earlier winter releases can upgrade in place',()=>{
   const old=JSON.stringify([{...catalog.winter,version:'1.0.0',
     commit:'8c92317ab99245cb4f92d6015eb327e5dab84968',
     sha256:'176c4f4d2c6987497d5a539ce6e0b9920dd7ea55ad4160fbee68d8acd318c9eb'}],null,2)
   const yesterday=JSON.stringify([{...catalog.winter,version:'1.0.1',
     commit:'cd918f68da7bbe9d37e920aa90d2793606985ef7',
     sha256:'8228fa754f6d6a975f79c4d6490156875c1d59c4ca5fcff506667b115198c2fe'}],null,2)
+  const previous=JSON.stringify([{...catalog.winter,version:'1.1.0',
+    commit:'725f7d14e0b94b8a285ab24c7c8bd52d9a2c26a5',
+    sha256:'dcb7abfbc816c442a2a4a84ca7e7d60849b442a63bacad62a4becd3183ed30c9'}],null,2)
+  assert.equal(winterMotionUpgrade(['winter'],previous),true)
   assert.equal(winterMotionUpgrade(['winter'],old),true)
   assert.equal(winterMotionUpgrade(['winter'],yesterday),true)
   assert.equal(winterMotionUpgrade(['winter'],yesterday.replace('Lantern','Other')),false)
@@ -239,4 +243,63 @@ test('winter jingles cycle on the audio clock, follow both sliders and stop on e
   assert.deepEqual(gains,[.125,0,.4,0])
   cleanup()
   assert.ok(closed && !timer && !events.size && !winterMusicActive(bot))
+})
+
+import { bearing } from '../src/winter.mjs'
+import { patterns, speaking, startVoice } from '../src/winterVoice.mjs'
+import clips from '../src/winterAudio.mjs'
+import { lines } from '../src/winterLines.mjs'
+
+test('quest markers are independent, directional and bounded',()=>{
+  const data=decode('WALK - 0 84 0 0 Down the lit chimney\ntarget 350 7300 -150 0\nparcel1 50 6408 0 0\nparcel1 750 6408 0 0\ntreats2 450 6551 0 0\nparcel8 50 0 0 0')
+  assert.equal(new Set(data.rows.map(row=>row.key)).size,4)
+  assert.equal(bearing({x:3.5,z:1.5},0,data.rows[0]),'↑ 3m   •   ')
+  assert.equal(bearing({x:3.5,z:1.5},Math.PI/2,data.rows[0]),'→ 3m   •   ')
+  assert.equal(bearing({x:3.5,z:-1},0,data.rows[0]),'')
+  for (const id of ['parcel0','parcel1','parcel2','treats0','treats1','treats2','elf']) {
+    const mesh=model(id).children[0]
+    assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite))
+    mesh.geometry.dispose()
+    mesh.material.dispose()
+  }
+})
+
+test('three distinct full grid guides use exactly the four kit ingredients',()=>{
+  assert.equal(new Set(patterns.map(p=>p[1])).size,3)
+  for(const [,pattern] of patterns){
+    assert.equal(pattern.length,9)
+    assert.equal([...pattern.trim().replaceAll(' ','')].sort().join(''),'PRSW')
+  }
+})
+
+test('voice assets cover the script, interrupt for last call and caption while muted',async t=>{
+  assert.deepEqual(Object.keys(clips),Object.keys(lines))
+  for(const value of Object.values(clips))assert.equal(Buffer.from(value,'base64').subarray(0,3).toString(),'ID3')
+  const old=globalThis.document
+  t.after(()=>{globalThis.document=old})
+  let caption, player
+  globalThis.document={body:{append(el){caption=el}},createElement:()=>({style:{},setAttribute(){},remove(){caption=null}})}
+  const win={setTimeout,clearTimeout,Audio:class{
+    constructor(url){player=this;this.url=url}
+    async play(){}
+    pause(){this.paused=true}
+  }}
+  const bot={},options={volume:40},v=startVoice(bot,options,win,Promise.resolve({default:clips}))
+  t.after(()=>v.dispose())
+  v.say('welcome')
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.ok(speaking.has(bot))
+  assert.equal(player.volume,.4)
+  const first=player
+  v.say('last')
+  assert.ok(first.paused && player.url.endsWith(clips.last))
+  assert.ok(caption.textContent.endsWith(lines.last))
+  options.volume=0
+  v.update('')
+  assert.equal(player.volume,0)
+  v.say('missed')
+  assert.ok(caption.textContent.endsWith(lines.missed))
+  assert.ok(!speaking.has(bot))
+  v.dispose()
+  assert.equal(caption,null)
 })

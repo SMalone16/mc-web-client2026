@@ -189,11 +189,11 @@
   "winter": {
     "title": "Winter Break • Lantern Hollow",
     "repo": "SMalone16/WinterBreak26",
-    "commit": "725f7d14e0b94b8a285ab24c7c8bd52d9a2c26a5",
+    "commit": "97b25ebc7125ff73928025db801fc106d6ab6d76",
     "path": "dist/WinterBreak26.jar",
     "name": "WinterBreak26",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "api": "1.21.11",
-    "sha256": "dcb7abfbc816c442a2a4a84ca7e7d60849b442a63bacad62a4becd3183ed30c9"
+    "sha256": "3af68186e1ba88baec6197c351dc50f5f1096b3f1065ea61e4037c12bcf5c80e"
   }
 }

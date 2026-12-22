@@ -69,13 +69,14 @@ function buildWrestling (p, dir, destination) {
   }
 }
 
-// 1.1.0 closes the old rink holes on load and only adds ore to new chunks.
+// 1.2.0 retrofits protected workshop and cottage blocks when their chunks load.
 // Match the complete old selection to reject unrelated or edited sessions.
 export function winterMotionUpgrade(ids, previous) {
-  return ids.length === 1 && ids[0] === 'winter' && catalog.winter.version === '1.1.0' &&
+  return ids.length === 1 && ids[0] === 'winter' && catalog.winter.version === '1.2.0' &&
     [
       'ac30b44f3d109b09264361b66d3b8c411cf85e6b764c849b9d78ef8c2eb48cc5', // 1.0.0
-      '25f08ad89158396dc6cbd5e953d1fd457f3144bda1616364a8d96cef53ced100' // 1.0.1
+      '25f08ad89158396dc6cbd5e953d1fd457f3144bda1616364a8d96cef53ced100', // 1.0.1
+      'af50dd34756caac30c066b4dc5c8dfb3b7f2569606b1e12ac314bd618836fceb' // 1.1.0
     ].includes(createHash('sha256').update(previous).digest('hex'))
 }
 
