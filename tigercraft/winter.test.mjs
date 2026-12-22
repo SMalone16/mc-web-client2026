@@ -303,3 +303,25 @@ test('voice assets cover the script, interrupt for last call and caption while m
   v.dispose()
   assert.equal(caption,null)
 })
+
+import installPluginChannels from 'minecraft-protocol/src/client/pluginChannels.js'
+import { registerWinterChannels } from '../src/winter.mjs'
+
+test('Winter login serializes all channels through the pinned protocol writer before world setup', () => {
+  for (const motion of [true, false]) {
+    const client = new EventEmitter()
+    const received = []
+    client.write = (packet, { channel, data }) => {
+      assert.equal(packet, 'custom_payload')
+      assert.equal(channel, 'minecraft:register')
+      received.push(...data.toString('utf8').split('\0').filter(Boolean))
+    }
+    installPluginChannels(client, {version:'1.21.11'})
+    client.once('login', () => registerWinterChannels(client, motion))
+    let initialized = false
+    client.once('login', () => { initialized = true })
+    client.emit('login')
+    assert.ok(initialized)
+    assert.deepEqual(received, motion ? ['pawling:winter','pawling:runners','pawling:santa'] : ['pawling:winter','pawling:santa'])
+  }
+})
