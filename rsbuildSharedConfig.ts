@@ -136,7 +136,7 @@ export const rspackViewerConfig = (config: any, { appendPlugins, addRules, rspac
     }))
     addRules([
         {
-            test: /[\\/](minecraft-inventory[\\/]src[\\/]hooks[\\/]useMobile|minecraft-renderer[\\/]src[\\/]three[\\/]entities)\.ts$|[\\/]mineflayer[\\/]lib[\\/]plugins[\\/]entities\.js$/,
+            test: /[\\/](minecraft-inventory[\\/]src[\\/]hooks[\\/]useMobile|minecraft-renderer[\\/]src[\\/]three[\\/]entities)\.ts$|[\\/]mineflayer[\\/]lib[\\/]plugins[\\/](entities|physics)\.js$/,
             enforce: 'pre',
             use: [path.resolve(__dirname, 'tigercraft/input-map-loader.cjs')],
         },

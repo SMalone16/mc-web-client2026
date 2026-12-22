@@ -19,7 +19,7 @@ test('bounded winter snapshots distinguish transient and static geometry',()=>{
   assert.equal(decode('bad data'),undefined)
 })
 test('winter assets have finite geometry, a lead reindeer and opaque depth',()=>{
-  for(const kind of ['north','santa','engine','coach','fish','fly','fir15','fir6','eave','bonnet','tophat']){
+  for(const kind of ['north','santa','engine','coach','fly','fir15','fir6','eave','bonnet','tophat']){
     const g=model(kind)
     if(kind==='north')assert.equal(g.children.filter(x=>x.name==='team').length,5)
     for(const m of g.children){
@@ -35,7 +35,7 @@ test('winter assets have finite geometry, a lead reindeer and opaque depth',()=>
 
 import { EventEmitter } from 'node:events'
 import { Vec3 } from 'vec3'
-import { attachMotion, createMotion } from '../src/winterMotion.mjs'
+import { attachMotion, createMotion, createTrack, winterCameraActive } from '../src/winterMotion.mjs'
 import { catalog, winterMotionUpgrade } from './paper.mjs'
 
 const idle = { forward:false, back:false, left:false, right:false, jump:false, sprint:false, sneak:false }
@@ -75,23 +75,92 @@ test('long skate before a jump keeps the travel vector through an airborne half 
   assert.equal(m.skating,false)
 })
 
-test('sleigh speed ramps up, coasts, banks into a new heading and brakes',()=>{
+test('a sleigh must roll and rotate, loses lift in a stall and cannot hover',()=>{
   const m=createMotion(), me=player()
   const fly = keys => m.step(me,{...idle,...keys},'FLY',false,false)
-  assert.ok(fly({}).y>0)
-  for(let i=0;i<20;i++)fly({forward:true})
+  for(let i=0;i<40;i++) assert.ok(fly({jump:true}).y<=0)
+  assert.equal(m.speed,0)
+  let distance=0
+  for(let i=0;i<27;i++){
+    const v=fly({forward:true,jump:true})
+    assert.ok(v.y<=0)
+    distance-=v.z
+  }
+  assert.ok(distance>10)
+  assert.ok(fly({forward:true,jump:true}).y>0)
+  me.onGround=false
+  for(let i=0;i<45;i++)fly({forward:true})
   assert.equal(m.speed,1.9)
-  for(let i=0;i<20;i++)fly({})
-  assert.ok(m.speed>1.42 && m.speed<1.44)
   me.yaw=Math.PI/2
   const turn=fly({})
-  assert.ok(turn.x<0 && turn.z < -1.3)
-  for(let i=0;i<10;i++)fly({back:true})
-  assert.equal(m.speed,0)
+  assert.ok(turn.x<0 && turn.z < -1.8 && m.bank>0)
+  for(let i=0;i<60;i++)fly({back:true,jump:true})
+  assert.equal(m.phase,'Stall')
+  assert.ok(fly({jump:true}).y<0)
+  assert.equal(m.step(me,idle,'TRAIN',false,false),undefined)
+})
+
+test('level taxi, climb, descent, flare and rollout retain forward momentum',()=>{
+  const m=createMotion(), me=player()
+  const fly = keys => m.step(me,{...idle,...keys},'FLY',false,false)
+  for(let i=0;i<36;i++)assert.ok(fly({forward:true}).y<=0)
+  assert.equal(m.phase,'Rotate')
+  for(let i=0;i<3;i++)fly({jump:true,forward:true})
+  assert.equal(m.phase,'Flight')
+  me.onGround=false
+  for(let i=0;i<20;i++)fly({forward:true,jump:true})
   me.position.y=125
   assert.ok(fly({jump:true}).y<=0)
-  assert.ok(fly({sneak:true}).y<0)
-  assert.equal(m.step(me,idle,'TRAIN',false,false),undefined)
+  me.position.y=74
+  for(let i=0;i<22;i++)fly({sneak:true})
+  const descent=fly({sneak:true})
+  assert.ok(descent.y<-.2)
+  for(let i=0;i<7;i++)fly({})
+  assert.ok(fly({jump:true}).y>descent.y)
+  me.onGround=true
+  assert.ok(fly({jump:true}).y<0)
+  assert.equal(m.phase,'Rollout')
+  assert.ok(m.speed>1)
+  for(let i=0;i<20;i++)fly({back:true})
+  assert.equal(m.speed,0)
+})
+
+test('every frame advances evenly at 30, 60 and 144 Hz across physics ticks',()=>{
+  for (const hz of [30,60,144]){
+    const track=createTrack(), me=player(), motion={heading:0,bank:0,pitch:0}
+    let tick=0, last
+    for(let frame=0;frame<hz*3;frame++){
+      const now=frame*1000/hz
+      while(tick*50<=now){
+        me.position.z=-.39*tick
+        me.yaw=(tick*.1+Math.PI)%(2*Math.PI)-Math.PI
+        track.push(me,motion,tick*50)
+        tick++
+      }
+      const pose=track.sample(me,now)
+      if(now>110){
+        assert.ok(Math.abs(last.pos.z-pose.pos.z-7.8/hz)<1e-7)
+        const dy=pose.yaw-last.yaw
+        assert.ok(Math.abs(Math.atan2(Math.sin(dy),Math.cos(dy))-2/hz)<1e-7)
+      }
+      last=pose
+    }
+  }
+})
+
+test('a batched step, a wall and a teleport never extrapolate through geometry',()=>{
+  const track=createTrack(), me=player(), motion={heading:0,bank:0,pitch:0}
+  for(const [time,z] of [[0,0],[50,-.4],[150,-.8],[150,-1],[200,-1]]){
+    me.position.z=z
+    track.push(me,motion,time)
+  }
+  assert.ok(track.sample(me,160).pos.z> -1)
+  assert.equal(track.sample(me,400).pos.z,-1)
+  me.position.z=100
+  track.push(me,motion,425)
+  assert.equal(track.sample(me,425).pos.z,100)
+  track.clear()
+  assert.equal(track.sample(me,426),undefined)
 })
 
 test('normal walking and real player_input survive the local collision step and disconnect',()=>{
@@ -105,7 +174,9 @@ test('normal walking and real player_input survive the local collision step and 
   assert.ok(bot.entity.velocity.z<0)
   bot.emit('entityPhysicsTick')
   assert.deepEqual(bot.controlState,held)
+  assert.equal(winterCameraActive(bot),true)
   bot.emit('forcedMove')
+  assert.equal(winterCameraActive(bot),false)
   assert.equal(driver.motion.speed,0)
   bot.blockAt=()=>({name:'snow_block'})
   bot.emit('physicsTickBegin')
@@ -114,11 +185,58 @@ test('normal walking and real player_input survive the local collision step and 
   for(const event of ['physicsTickBegin','entityPhysicsTick','forcedMove'])assert.equal(bot.listenerCount(event),0)
 })
 
-test('only the original compatible winter session can upgrade in place',()=>{
+test('both released winter sessions can upgrade in place',()=>{
   const old=JSON.stringify([{...catalog.winter,version:'1.0.0',
     commit:'8c92317ab99245cb4f92d6015eb327e5dab84968',
     sha256:'176c4f4d2c6987497d5a539ce6e0b9920dd7ea55ad4160fbee68d8acd318c9eb'}],null,2)
-  assert.equal(winterMotionUpgrade(['winter'],old),catalog.winter.version==='1.0.1')
+  const yesterday=JSON.stringify([{...catalog.winter,version:'1.0.1',
+    commit:'cd918f68da7bbe9d37e920aa90d2793606985ef7',
+    sha256:'8228fa754f6d6a975f79c4d6490156875c1d59c4ca5fcff506667b115198c2fe'}],null,2)
+  assert.equal(winterMotionUpgrade(['winter'],old),true)
+  assert.equal(winterMotionUpgrade(['winter'],yesterday),true)
+  assert.equal(winterMotionUpgrade(['winter'],yesterday.replace('Lantern','Other')),false)
   assert.equal(winterMotionUpgrade(['winter'],old.replace('1.0.0','1.0.7')),false)
   assert.equal(winterMotionUpgrade(['economy'],old),false)
+})
+
+test('mouse look never snaps back when the next physics sample arrives',()=>{
+  const track=createTrack(), me=player(), m={heading:0,bank:0,pitch:0}
+  track.push(me,m,0,0)
+  me.yaw=1
+  assert.equal(track.sample(me,30).yaw,1)
+  track.push(me,m,50,0)
+  assert.equal(track.sample(me,55).yaw,1)
+})
+
+import {startWinterMusic,winterMusicActive} from '../src/winterMusic.mjs'
+
+test('winter jingles cycle on the audio clock, follow both sliders and stop on exit',()=>{
+  const bot={}, options={enableMusic:true,volume:50,musicVolume:25}
+  let ctx, timer, closed=false
+  const gains=[], notes=[], events=new Set()
+  const win={
+    addEventListener:type=>events.add(type),removeEventListener:type=>events.delete(type),
+    setInterval:fn=>{timer=fn;return 1},clearInterval:()=>{timer=null},
+    AudioContext: class {
+      constructor(){ctx=this;this.state='running';this.currentTime=0}
+      createGain(){return {connect(){},gain:{setTargetAtTime:v=>gains.push(v),setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}}}}
+      createOscillator(){return {frequency:{},connect:g=>g,start(t){notes.push([t,this.frequency.value])},stop(){}}}
+      async close(){closed=true}
+    }
+  }
+  const cleanup=startWinterMusic(bot,options,win)
+  assert.ok(winterMusicActive(bot))
+  for(let i=0;i<700;i++){ctx.currentTime=i/10;timer()}
+  assert.ok(notes.length>500 && notes.every(([t,hz])=>t>=0 && hz>0 && hz<10000))
+  const count=notes.length
+  options.volume=0
+  ctx.currentTime=71;timer()
+  assert.equal(notes.length,count)
+  options.volume=100;options.musicVolume=40
+  ctx.currentTime=72;timer()
+  options.enableMusic=false
+  ctx.currentTime=73;timer()
+  assert.deepEqual(gains,[.125,0,.4,0])
+  cleanup()
+  assert.ok(closed && !timer && !events.size && !winterMusicActive(bot))
 })

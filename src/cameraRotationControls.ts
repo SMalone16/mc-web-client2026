@@ -1,3 +1,4 @@
+import { winterCameraActive } from './winterMotion.mjs'
 import { getClampedBoatPassengerYaw, isBoatEntityName } from 'minecraft-renderer/src/three/entity/boatPassengerRotation'
 import { getPlayerStateUtils } from 'minecraft-renderer/src'
 import { wrestlingView } from './wrestlingPoses.mjs'
@@ -55,7 +56,7 @@ export const moveCameraRawHandler = ({ x, y }: { x: number; y: number }) => {
   const requestedYaw = bot.entity.yaw - x
   const clampedYaw = resolveBoatPassengerLookYaw(requestedYaw)
   void bot.look(clampedYaw, Math.max(minPitch, Math.min(maxPitch, pitch)), true)
-  appViewer.backend?.updateCamera(null, clampedYaw, pitch)
+  if (!winterCameraActive(bot)) appViewer.backend?.updateCamera(null, clampedYaw, pitch)
 }
 
 function resolveBoatPassengerLookYaw (requestedYaw: number): number {

@@ -10,6 +10,8 @@ import './mineflayer/scoreboardCompat'
 import { poseController, wrestlingView } from './wrestlingPoses.mjs'
 import { attachWrestling } from './wrestling.mjs'
 import { attachSwamp } from './swamp.mjs'
+import { beforeRenderFrame } from './beforeRenderFrame'
+import { winterCameraActive } from './winterMotion.mjs'
 import { attachWinter } from './winter.mjs'
 import customChannels from './customChannels'
 import './globalDomListeners'
@@ -707,7 +709,7 @@ export async function connect (connectOptions: ConnectOptions) {
     if (process.env.TIGERCRAFT_MULTIPLAYER === 'true' && !singleplayer && !localReplaySession && !p2pMultiplayer) {
       attachWrestling(bot._client, () => isGameActive(true), poseController(bot, appViewer, () => (globalThis as any).world))
       attachSwamp(bot, () => isGameActive(true), () => (globalThis as any).world, { showModal, hideModal, activeModalStack })
-      attachWinter(bot, appViewer, () => (globalThis as any).world)
+      attachWinter(bot, appViewer, () => (globalThis as any).world, beforeRenderFrame, options)
     }
     if (connectOptions.viewerWsConnect) {
       void onBotCreatedViewerHandler()
@@ -948,7 +950,7 @@ export async function connect (connectOptions: ConnectOptions) {
       // Bot position callback
       const botPosition = (instant = false) => {
         appViewer.lastCamUpdate = Date.now()
-        if (!wrestlingView?.connected) {
+        if (!wrestlingView?.connected && (instant || !winterCameraActive(bot))) {
           appViewer.backend?.updateCamera(
             bot.entity.position,
             bot.entity.yaw + (wrestlingView?.glance ?? 0),

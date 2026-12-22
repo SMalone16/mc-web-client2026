@@ -1,3 +1,4 @@
+import { winterMusicActive } from '../winterMusic.mjs'
 import { Vec3 } from 'vec3'
 import { versionToNumber, loadScript } from 'minecraft-renderer/src/lib/utils'
 import { getThreeJsRendererMethods } from 'minecraft-renderer/src/three/threeJsMethods'
@@ -77,7 +78,7 @@ subscribeKey(miscUiState, 'gameLoaded', async () => {
   }
 
   const musicStartCheck = async (force = false) => {
-    if (!soundMap || !bot) return
+    if (!soundMap || !bot || winterMusicActive(bot)) return
     if (!options.enableMusic && !force) return
     // 30% chance to start music
     if (Math.random() > 0.3 && !force) return
@@ -88,7 +89,7 @@ subscribeKey(miscUiState, 'gameLoaded', async () => {
     }
     const randomMusicKey = musicKeys[Math.floor(Math.random() * musicKeys.length)]
     const soundData = await soundMap.getSoundUrl(randomMusicKey)
-    if (!soundData || !soundMap) return
+    if (!soundData || !soundMap || winterMusicActive(bot)) return
     await musicSystem.playMusic(soundData.url, soundData.volume)
   }
 

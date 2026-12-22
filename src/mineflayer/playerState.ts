@@ -1,3 +1,4 @@
+import { winterCameraActive } from '../winterMotion.mjs'
 import { getInitialPlayerState, getPlayerStateUtils, PlayerStateReactive, PlayerStateRenderer, PlayerStateUtils } from 'minecraft-renderer/src/playerState/playerState'
 import { states } from 'minecraft-protocol'
 import { subscribe } from 'valtio'
@@ -95,7 +96,7 @@ const updateFovMultiplier = () => {
   )?.value ?? BASE_MOVEMENT_SPEED
 
   let currentSpeed = BASE_MOVEMENT_SPEED
-  if (bot.controlState?.sprint && !bot.controlState?.sneak) {
+  if (!winterCameraActive(bot) && bot.controlState?.sprint && !bot.controlState?.sneak) {
     currentSpeed *= 1.3
   }
   fovModifier *= (currentSpeed / movementSpeedAttr + 1) / 2
@@ -256,9 +257,9 @@ export class PlayerStateControllerMain {
     })
     const updateSneakingOrFlying = () => {
       this.updateMovementState()
-      this.reactive.sneaking = bot.controlState.sneak
+      this.reactive.sneaking = bot.controlState.sneak && !winterCameraActive(bot)
       this.reactive.flying = gameAdditionalState.isFlying
-      this.reactive.eyeHeight = wrestlingView?.eye ?? (bot.controlState.sneak && !gameAdditionalState.isFlying ? SNEAK_EYE_HEIGHT : STANDING_EYE_HEIGHT)
+      this.reactive.eyeHeight = wrestlingView?.eye ?? (this.reactive.sneaking && !gameAdditionalState.isFlying ? SNEAK_EYE_HEIGHT : STANDING_EYE_HEIGHT)
     }
     updateSneakingOrFlying()
     bot.on('physicsTick', () => {
@@ -309,7 +310,7 @@ export class PlayerStateControllerMain {
     this.lastUpdateTime = now
 
     const next = updateMountedMovementState({
-      mounted: Boolean(bot.vehicle),
+      mounted: Boolean(bot.vehicle) || winterCameraActive(bot),
       velocity,
       onGround: isOnGround,
       isSneaking: gameAdditionalState.isSneaking,
@@ -327,7 +328,7 @@ export class PlayerStateControllerMain {
     const { velocity } = bot.entity
     const horizontalDist = Math.hypot(velocity.x, velocity.z)
     const next = updateMountedBobState({
-      mounted: Boolean(bot.vehicle),
+      mounted: Boolean(bot.vehicle) || winterCameraActive(bot),
       walkDist: this.reactive.walkDist,
       bob: this.reactive.bob,
       horizontalDist,
@@ -576,7 +577,7 @@ export class PlayerStateControllerMain {
     if (this.eyeHeightWatchInstalled) return
     this.eyeHeightWatchInstalled = true
     subscribeKey(this.reactive, 'eyeHeight', () => {
-      if (wrestlingView?.connected) return
+      if (wrestlingView?.connected || winterCameraActive(bot)) return
       appViewer.backend?.updateCamera(bot.entity.position, bot.entity.yaw + (wrestlingView?.glance ?? 0), bot.entity.pitch, {
         movementMode: getCameraMovementMode(bot),
       })

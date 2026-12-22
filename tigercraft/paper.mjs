@@ -69,11 +69,14 @@ function buildWrestling (p, dir, destination) {
   }
 }
 
-// The motion-only 1.0.1 patch preserves 1.0.0 terrain, player data and JAR path.
-// Keep every other session revision guarded, including future Winter releases.
+// 1.1.0 closes the old rink holes on load and only adds ore to new chunks.
+// Match the complete old selection to reject unrelated or edited sessions.
 export function winterMotionUpgrade(ids, previous) {
-  return ids.length === 1 && ids[0] === 'winter' && catalog.winter.version === '1.0.1' &&
-    createHash('sha256').update(previous).digest('hex') === 'ac30b44f3d109b09264361b66d3b8c411cf85e6b764c849b9d78ef8c2eb48cc5'
+  return ids.length === 1 && ids[0] === 'winter' && catalog.winter.version === '1.1.0' &&
+    [
+      'ac30b44f3d109b09264361b66d3b8c411cf85e6b764c849b9d78ef8c2eb48cc5', // 1.0.0
+      '25f08ad89158396dc6cbd5e953d1fd457f3144bda1616364a8d96cef53ced100' // 1.0.1
+    ].includes(createHash('sha256').update(previous).digest('hex'))
 }
 
 export function provision(ids, label) {
